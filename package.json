@@ -1,0 +1,53 @@
+{
+  "name": "output-prompt",
+  "displayName": "Output.ai Prompt",
+  "description": "Syntax highlighting for Output.ai .prompt files",
+  "version": "0.0.1",
+  "publisher": "outputai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/growthx/output-prompt-vscode"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "output-prompt",
+        "aliases": [
+          "Output Prompt",
+          "prompt"
+        ],
+        "extensions": [
+          ".prompt"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/prompt-icon-light.svg",
+          "dark": "./images/prompt-icon-dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "output-prompt",
+        "scopeName": "source.output-prompt",
+        "path": "./syntaxes/prompt.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "editor.tokenColorCustomizations": {
+        "textMateRules": [
+          {
+            "scope": "markup.heading.system.tag.output-prompt, markup.heading.user.tag.output-prompt, markup.heading.assistant.tag.output-prompt",
+            "settings": { "foreground": "#C586C0", "fontStyle": "bold" }
+          }
+        ]
+      }
+    }
+  }
+}

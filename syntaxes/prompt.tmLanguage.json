@@ -1,0 +1,211 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Output Prompt",
+  "scopeName": "source.output-prompt",
+  "patterns": [
+    { "include": "#frontmatter" },
+    { "include": "#body" }
+  ],
+  "repository": {
+    "frontmatter": {
+      "begin": "\\A(---)",
+      "end": "^(---)\\s*$",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.frontmatter.begin.yaml" }
+      },
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.frontmatter.end.yaml" }
+      },
+      "name": "meta.frontmatter.output-prompt",
+      "patterns": [
+        { "include": "#yaml-comment" },
+        { "include": "#yaml-key-value" },
+        { "include": "#yaml-nested-block" }
+      ]
+    },
+    "yaml-comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.yaml"
+    },
+    "yaml-key-value": {
+      "match": "^(\\s*)(\\w[\\w\\-]*)(:)\\s*(.*?)\\s*$",
+      "captures": {
+        "2": { "name": "entity.name.tag.yaml" },
+        "3": { "name": "punctuation.separator.key-value.yaml" },
+        "4": { "patterns": [{ "include": "#yaml-value" }] }
+      }
+    },
+    "yaml-nested-block": {
+      "begin": "^(\\s*)(\\w[\\w\\-]*)(:)\\s*$",
+      "end": "^(?!\\1\\s+\\S)(?=\\S|\\s*$)",
+      "beginCaptures": {
+        "2": { "name": "entity.name.tag.yaml" },
+        "3": { "name": "punctuation.separator.key-value.yaml" }
+      },
+      "patterns": [
+        { "include": "#yaml-comment" },
+        { "include": "#yaml-key-value" },
+        { "include": "#yaml-nested-block" }
+      ]
+    },
+    "yaml-value": {
+      "patterns": [
+        {
+          "match": "\\b(true|false|yes|no|null)\\b",
+          "name": "constant.language.yaml"
+        },
+        {
+          "match": "\\b\\d+(\\.\\d+)?\\b",
+          "name": "constant.numeric.yaml"
+        },
+        {
+          "match": "\"[^\"]*\"",
+          "name": "string.quoted.double.yaml"
+        },
+        {
+          "match": "'[^']*'",
+          "name": "string.quoted.single.yaml"
+        },
+        {
+          "match": ".+",
+          "name": "string.unquoted.yaml"
+        }
+      ]
+    },
+    "body": {
+      "patterns": [
+        { "include": "#system-block" },
+        { "include": "#user-block" },
+        { "include": "#assistant-block" }
+      ]
+    },
+    "system-block": {
+      "begin": "(<)(system)(>)",
+      "end": "(</)(system)(>)",
+      "beginCaptures": {
+        "0": { "name": "markup.heading.system.tag.output-prompt" }
+      },
+      "endCaptures": {
+        "0": { "name": "markup.heading.system.tag.output-prompt" }
+      },
+      "name": "meta.block.system.output-prompt",
+      "patterns": [
+        { "include": "#liquid" },
+        { "include": "#prompt-text" }
+      ]
+    },
+    "user-block": {
+      "begin": "(<)(user)(>)",
+      "end": "(</)(user)(>)",
+      "beginCaptures": {
+        "0": { "name": "markup.heading.user.tag.output-prompt" }
+      },
+      "endCaptures": {
+        "0": { "name": "markup.heading.user.tag.output-prompt" }
+      },
+      "name": "meta.block.user.output-prompt",
+      "patterns": [
+        { "include": "#liquid" },
+        { "include": "#prompt-text" }
+      ]
+    },
+    "assistant-block": {
+      "begin": "(<)(assistant)(>)",
+      "end": "(</)(assistant)(>)",
+      "beginCaptures": {
+        "0": { "name": "markup.heading.assistant.tag.output-prompt" }
+      },
+      "endCaptures": {
+        "0": { "name": "markup.heading.assistant.tag.output-prompt" }
+      },
+      "name": "meta.block.assistant.output-prompt",
+      "patterns": [
+        { "include": "#liquid" },
+        { "include": "#prompt-text" }
+      ]
+    },
+    "liquid": {
+      "patterns": [
+        { "include": "#liquid-comment" },
+        { "include": "#liquid-output" },
+        { "include": "#liquid-tag" }
+      ]
+    },
+    "liquid-output": {
+      "begin": "(\\{\\{-?)",
+      "end": "(-?\\}\\})",
+      "beginCaptures": {
+        "1": { "name": "keyword.operator.output-prompt" }
+      },
+      "endCaptures": {
+        "1": { "name": "keyword.operator.output-prompt" }
+      },
+      "name": "meta.embedded.expression.output-prompt",
+      "patterns": [
+        { "include": "#liquid-expression" }
+      ]
+    },
+    "liquid-tag": {
+      "begin": "(\\{%-?)",
+      "end": "(-?%\\})",
+      "beginCaptures": {
+        "1": { "name": "keyword.operator.output-prompt" }
+      },
+      "endCaptures": {
+        "1": { "name": "keyword.operator.output-prompt" }
+      },
+      "name": "meta.embedded.tag.output-prompt",
+      "patterns": [
+        {
+          "match": "\\b(if|elsif|else|endif|unless|endunless|for|endfor|case|when|endcase|capture|endcapture|assign|include|render|comment|endcomment|raw|endraw|tablerow|endtablerow|increment|decrement)\\b",
+          "name": "keyword.control.liquid"
+        },
+        { "include": "#liquid-expression" }
+      ]
+    },
+    "liquid-comment": {
+      "begin": "\\{%-?\\s*comment\\s*-?%\\}",
+      "end": "\\{%-?\\s*endcomment\\s*-?%\\}",
+      "name": "comment.block.liquid"
+    },
+    "liquid-expression": {
+      "patterns": [
+        {
+          "match": "(\\|)\\s*(\\w+)",
+          "captures": {
+            "1": { "name": "keyword.operator.liquid" },
+            "2": { "name": "entity.name.function.liquid" }
+          }
+        },
+        {
+          "match": "\\b(and|or|not|contains|in)\\b|!=|==|>=|<=|>|<",
+          "name": "keyword.operator.liquid"
+        },
+        {
+          "match": "'[^']*'",
+          "name": "string.quoted.single.liquid"
+        },
+        {
+          "match": "\"[^\"]*\"",
+          "name": "string.quoted.double.liquid"
+        },
+        {
+          "match": "\\b\\d+(\\.\\d+)?\\b",
+          "name": "constant.numeric.liquid"
+        },
+        {
+          "match": "\\b(true|false|nil|blank|empty)\\b",
+          "name": "constant.language.liquid"
+        },
+        {
+          "match": "\\b\\w+(\\.\\w+)*\\b",
+          "name": "variable.other.liquid"
+        }
+      ]
+    },
+    "prompt-text": {
+      "match": "[^<{]+",
+      "name": "meta.prompt-text.output-prompt"
+    }
+  }
+}
